@@ -1,0 +1,192 @@
+--====================================
+-- POR GUI V3 - RAYFIELD FULL FIX
+--====================================
+
+-- SERVICES
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local Character, Humanoid, HRP
+
+-- AUTO UPDATE CHARACTER
+local function UpdateCharacter(char)
+Character = char
+Humanoid = char:WaitForChild("Humanoid")
+HRP = char:WaitForChild("HumanoidRootPart")
+end
+
+UpdateCharacter(LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait())
+LocalPlayer.CharacterAdded:Connect(UpdateCharacter)
+
+-- LOAD RAYFIELD
+local Rayfield = loadstring(game:HttpGet("https://sirius.menu/rayfield"))()
+
+-- CREATE WINDOW
+local Window = Rayfield:CreateWindow({
+Name = "POR GUI V3",
+LoadingTitle = "POR GUI",
+LoadingSubtitle = "Rayfield Edition",
+ConfigurationSaving = {
+Enabled = false
+},
+Discord = { Enabled = false },
+KeySystem = false
+})
+
+-- CREATE TABS
+local PlayerTab   = Window:CreateTab("Player", 4483362458)
+local TeleportTab = Window:CreateTab("Teleport", 4483362458)
+local ESPTab      = Window:CreateTab("ESP", 4483362458)
+local ScriptsTab  = Window:CreateTab("Scripts", 4483362458)
+
+--====================================
+-- PLAYER TAB
+--====================================
+
+PlayerTab:CreateInput({
+Name = "WalkSpeed",
+PlaceholderText = "vd: 50",
+RemoveTextAfterFocusLost = true,
+Callback = function(v)
+v = tonumber(v)
+if v and Humanoid then
+Humanoid.WalkSpeed = v
+end
+end
+})
+
+PlayerTab:CreateInput({
+Name = "JumpPower",
+PlaceholderText = "vd: 120",
+RemoveTextAfterFocusLost = true,
+Callback = function(v)
+v = tonumber(v)
+if v and Humanoid then
+Humanoid.JumpPower = v
+end
+end
+})
+
+--====================================
+-- TELEPORT TAB
+--====================================
+
+local SavedCFrame
+
+TeleportTab:CreateButton({
+Name = "💾 Save Position",
+Callback = function()
+if HRP then
+SavedCFrame = HRP.CFrame
+Rayfield:Notify({
+Title = "Teleport",
+Content = "Đã lưu vị trí",
+Duration = 2
+})
+end
+end
+})
+
+TeleportTab:CreateButton({
+Name = "📍 Teleport Saved Position",
+Callback = function()
+if HRP and SavedCFrame then
+HRP.CFrame = SavedCFrame
+end
+end
+})
+
+--====================================
+-- ESP TAB
+--====================================
+
+local ESP_ENABLED = false
+local ESP_Objects = {}
+
+local function CreateESP(player)
+if player == LocalPlayer then return end
+if not player.Character then return end
+if ESP_Objects[player] then return end
+
+local h = Instance.new("Highlight")
+h.FillColor = Color3.fromRGB(255,0,0)
+h.OutlineColor = Color3.fromRGB(255,255,255)
+h.FillTransparency = 0.5
+h.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+h.Adornee = player.Character
+h.Parent = player.Character
+
+ESP_Objects[player] = h
+
+end
+
+local function EnableESP()
+for _,p in pairs(Players:GetPlayers()) do
+CreateESP(p)
+end
+end
+
+local function DisableESP()
+for _,h in pairs(ESP_Objects) do
+h:Destroy()
+end
+ESP_Objects = {}
+end
+
+Players.PlayerAdded:Connect(function(p)
+p.CharacterAdded:Connect(function()
+if ESP_ENABLED then
+task.wait(1)
+CreateESP(p)
+end
+end)
+end)
+
+Players.PlayerRemoving:Connect(function(p)
+if ESP_Objects[p] then
+ESP_Objects[p]:Destroy()
+ESP_Objects[p] = nil
+end
+end)
+
+ESPTab:CreateToggle({
+Name = "👁️ ESP (Xuyên tường)",
+CurrentValue = false,
+Callback = function(v)
+ESP_ENABLED = v
+if v then
+EnableESP()
+else
+DisableESP()
+end
+end
+})
+
+--====================================
+-- SCRIPTS TAB
+--====================================
+
+local function ScriptBtn(name, url)
+ScriptsTab:CreateButton({
+Name = name,
+Callback = function()
+loadstring(game:HttpGet(url, true))()
+end
+})
+end
+
+ScriptBtn("God Mode", "https://raw.githubusercontent.com/miglels33/God-Mode-Script/main/GodModeScript.md")
+ScriptBtn("Fly GUI V3", "https://raw.githubusercontent.com/XNEOFF/FlyGuiV3/main/FlyGuiV3.txt")
+ScriptBtn("Infinite Yield", "https://raw.githubusercontent.com/EdgeIY/infiniteyield/master/source")
+ScriptBtn("Float", "https://raw.githubusercontent.com/GhostPlayer352/Test4/main/Float")
+ScriptBtn("NDS Super Ring V4", "https://rawscripts.net/raw/Natural-Disaster-Survival-Super-ring-V4-24296")
+ScriptBtn("Blahblahblah", "https://gist.githubusercontent.com/RTMNNN/98a53b63a4a102eaa8469c3ffe7c4280/raw")
+ScriptBtn("Pastefy Script Cũ", "https://pastefy.app/wa3v2Vgm/raw")
+ScriptBtn("Pastefy ssXUg0ng", "https://pastefy.app/ssXUg0ng/raw")
+ScriptBtn("Emotes GUI", "https://raw.githubusercontent.com/7yd7/Hub/refs/heads/Branch/GUIS/Emotes.lua")
+ScriptBtn("Bring Parts", "https://rawscripts.net/raw/Universal-Script-Bring-Parts-27586")
+ScriptBtn("Invisible Man", "https://rawscripts.net/raw/Universal-Script-Awesome-Invisible-man-21074")
+ScriptBtn("Pastefy wvpLcs1T", "https://pastefy.app/wvpLcs1T/raw")
+ScriptBtn("WallHop V4", "https://raw.githubusercontent.com/ScpGuest666/Random-Roblox-script/refs/heads/main/Roblox%20WallHop%20V4%20script")
+ScriptBtn("Auto Click", "https://raw.githubusercontent.com/catwljz/dz/refs/heads/main/autoclick.txt")
+ScriptBtn("Phá Góc Nhìn Thứ Nhất", "https://raw.githubusercontent.com/tyygyyg778-maker/Roblox-script/main/Phagocnhinthunhat.lua")
+print("✅ POR GUI V3 - RAYFIELD FULL FIX LOADED")
